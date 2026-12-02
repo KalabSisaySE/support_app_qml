@@ -1,4 +1,4 @@
-"""Entry point of the Macrosoft Support desktop application."""
+"""Entry point of the Macrosoft Connect Service Manager."""
 
 import os
 import sys
@@ -17,35 +17,24 @@ logger = get_logger(__name__)
 
 
 def main():
-    """Create the Qt application, expose the backend and load the QML UI."""
     configure_logging()
     logger.info(
-        "Macrosoft Support %s starting (name=%s, exe=%s)",
+        "Macrosoft Connect Service Manager %s starting (name=%s, exe=%s)",
         __version__, app_config.NAME, app_config.EXE_NAME,
     )
 
-    # 1. Set the desired Qt Quick Controls style before creating the application
-    QQuickStyle.setStyle("Fusion")  # Options: "Basic", "Fusion", "Material", "Imagine", etc.
-
-    # 2. Initialize the application
+    QQuickStyle.setStyle("Fusion")
     app = QGuiApplication(sys.argv)
     engine = QQmlApplicationEngine()
 
-    # 3. Get Context
     backend = MacrosoftBackend()
-
     engine.rootContext().setContextProperty("backend", backend)
 
-    # 4. Set App Extra Info
     app.setOrganizationName("Macrosoft s.r.o")
     app.setOrganizationDomain("https://online.macrosoft.sk/")
 
-    # 5. Load QML File
     qml_file = os.path.join(os.path.dirname(__file__), "qml/main.qml")
     engine.load(QUrl.fromLocalFile(qml_file))
-
-    logger.info("QML directory: %s", os.path.dirname(__file__))
-    logger.info("QML entry point: %s", __file__)
 
     app.aboutToQuit.connect(backend.cleanup)
 

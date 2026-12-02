@@ -1,6 +1,6 @@
 """Single source of truth for the Macrosoft Support version."""
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"
 
 
 def version_tuple() -> tuple[int, int, int, int]:

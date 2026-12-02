@@ -1,42 +1,32 @@
-"""Shared operations for the bundled Macrosoft Connect application.
-
-Every worker used to rebuild the same install paths, service definition and
-RustDesk reporting loop.  This module keeps that knowledge in one place so
-callers only deal with the behaviour they actually need.
-"""
+"""Paths, Windows service and executable helpers for Macrosoft Connect."""
 
 import os
 import subprocess
-import time
 
-from support_app import api, app_config
+from support_app import app_config
 from support_app.rust_service_manager import ServiceManager
+from support_app.settings import DEFAULT_ACCESS_CODE
 
 PROGRAM_FILES_DIR = r"C:\Program Files"
 
 
-def app_install_dir():
-    """Directory where Macrosoft Connect is installed."""
+def app_install_dir() -> str:
     return os.path.join(PROGRAM_FILES_DIR, app_config.NAME)
 
 
-def app_executable_path():
-    """Full path of the installed Macrosoft Connect executable."""
+def app_executable_path() -> str:
     return os.path.join(app_install_dir(), f"{app_config.EXE_NAME}.exe")
 
 
-def uninstall_shortcut_path():
-    """Path of the generated uninstall shortcut."""
+def uninstall_shortcut_path() -> str:
     return os.path.join(app_install_dir(), f"Uninstall {app_config.NAME}.lnk")
 
 
-def service_binary_path():
-    """Command line used when registering the Windows service."""
+def service_binary_path() -> str:
     return f'"{app_executable_path()}" --service'
 
 
-def create_service_manager():
-    """Build the ServiceManager for the Macrosoft Connect service."""
+def create_service_manager() -> ServiceManager:
     return ServiceManager(
         service_name=f"{app_config.NAME}",
         display_name=f"{app_config.NAME} Service",
@@ -44,15 +34,11 @@ def create_service_manager():
     )
 
 
-def query_rustdesk_id(app_path=None):
-    """Ask the installed executable for its RustDesk id.
-
-    Returns the stripped id (possibly an empty string).  Any failure is
-    propagated to the caller so it can keep its own logging behaviour.
-    """
-    app_path = app_path or app_executable_path()
+def query_rustdesk_id(app_path: str | None = None) -> str:
+    """Return the installed executable's RustDesk id (or '' when empty)."""
+    path = app_path or app_executable_path()
     result = subprocess.run(
-        [app_path, "--get-id"],
+        [path, "--get-id"],
         capture_output=True,
         text=True,
         check=True,
@@ -60,36 +46,33 @@ def query_rustdesk_id(app_path=None):
     return result.stdout.strip() if result.stdout else ""
 
 
-def report_rustdesk_id(access, rustdesk_id, log=None, max_attempts=3):
-    """Report a RustDesk id to the Macrosoft API, retrying on failure.
+def read_rustdesk_id() -> str:
+    """Best-effort RustDesk id read that never raises."""
+    path = app_executable_path()
+    if not os.path.exists(path):
+        return DEFAULT_ACCESS_CODE
+    try:
+        return query_rustdesk_id(path) or DEFAULT_ACCESS_CODE
+    except Exception:
+        return DEFAULT_ACCESS_CODE
 
-    ``log`` is an optional callable used to surface progress messages; the
-    returned boolean tells the caller whether the report succeeded.
-    """
-    if not access:
+
+def start_application() -> bool:
+    """Launch the installed application hidden; True when started."""
+    path = app_executable_path()
+    if not os.path.exists(path):
+        return False
+    try:
+        subprocess.Popen(
+            [path],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            creationflags=subprocess.CREATE_NO_WINDOW,
+        )
+        return True
+    except Exception:
         return False
 
-    url = f"{app_config.RUSTDESK_REPORT_URL}?access={access}&rustdesk={rustdesk_id}"
-    attempt = 0
 
-    while attempt < max_attempts:
-        attempt += 1
-        try:
-            response = api.get(
-                url,
-                headers=app_config.get_cloudflare_headers(),
-                retries=0,
-            )
-            if response.status_code == 200:
-                if log:
-                    log("ID bolo úspešne odoslané.")
-                return True
-            if log:
-                log(f"Odozva servera: {response.status_code}")
-            if attempt < max_attempts:
-                time.sleep(1)
-        except Exception as e:
-            if log:
-                log(f"Nepodarilo sa odoslať ID: {e}")
-
-    return False
+def installer_download_url() -> str:
+    return f"{app_config.DOWNLOAD_BASE_URL}/{app_config.EXE_NAME}.exe"

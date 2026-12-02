@@ -1,169 +1,125 @@
 import QtQuick
 import QtQuick.Controls
-import "../controls"
 import QtQuick.Layouts
+import "../controls"
 
 Item {
     Rectangle {
-        id: mainContainer
-        color: Theme.background
         anchors.fill: parent
-
-        property real rowHeight: 30
-        property real columnSpacing: 12 // This will now be our fixed gap size
+        color: Theme.background
 
         Rectangle {
-            id: groupBox
-            radius: 4
+            anchors.fill: parent
+            anchors.margins: parent.width * 0.08
+            radius: 6
+            color: "transparent"
             border.color: Theme.accent
             border.width: 1
-            color: "transparent"
-            anchors {
-                fill: parent
-                topMargin: 25
-                leftMargin: parent.width * 0.1
-                rightMargin: parent.width * 0.1
-                bottomMargin: 25
-            }
 
             Rectangle {
                 color: Theme.background
-                width: groupBoxTitle.width + 10
-                height: groupBoxTitle.height
-                x: 15
-                y: -groupBoxTitle.height / 2
+                width: title.width + 16
+                height: title.height
+                x: 18
+                y: -title.height / 2
+
                 Text {
-                    id: groupBoxTitle
+                    id: title
                     anchors.centerIn: parent
-                    text: qsTr("Prehľad Informácií")
+                    text: qsTr("Informácie")
                     color: Theme.accentSoft
                     font.pointSize: 12
                 }
             }
 
             ColumnLayout {
-                id: columnLayout
-                anchors {
-                    fill: parent
-                    topMargin: 25
-                    leftMargin: 20
-                    rightMargin: 20
-                    bottomMargin: 20
-                }
-                spacing: mainContainer.columnSpacing // Use the fixed spacing
+                anchors.fill: parent
+                anchors.margins: 24
+                spacing: 12
 
-                // --- User Info ---
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: mainContainer.rowHeight
-                    Label { text: qsTr("Aktualizovať účet:"); font.pointSize: 11; color: Theme.textPrimary; Layout.alignment: Qt.AlignVCenter }
+                    Label { text: qsTr("Verzia:"); color: Theme.textPrimary; font.pointSize: 11 }
                     Item { Layout.fillWidth: true }
-                    CustomButton { text: qsTr("Zmeniť účet / Prihlásiť sa"); Layout.preferredWidth: 170; Layout.preferredHeight: 28; enabled: backend.is_change_account_btn_enabled; onClicked: backend.change_account() }
-                    visible: backend.is_user_lectoure
-                }
-
-                // --- User Info ---
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: mainContainer.rowHeight
-                    Label { text: qsTr("Vaše meno:"); font.pointSize: 11; color: Theme.textPrimary; Layout.alignment: Qt.AlignVCenter }
-                    Item { Layout.fillWidth: true }
-                    Text { text: qsTr(backend.username); font.pixelSize: 16; font.bold: true; color: Theme.valueText; Layout.alignment: Qt.AlignVCenter }
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: mainContainer.rowHeight
-                    Label { text: qsTr("Vaše ID:"); font.pointSize: 11; color: Theme.textPrimary; Layout.alignment: Qt.AlignVCenter }
-                    Item { Layout.fillWidth: true }
-                    Text { text: backend.rust_id; font.pixelSize: 16; font.bold: true; color: Theme.valueText; Layout.alignment: Qt.AlignVCenter }
-                    CustomButton { text: qsTr("Kopírovať ID"); Layout.preferredWidth: 110; Layout.preferredHeight: 28; onClicked: backend.copy_rust_id() }
-                }
-
-                // --- Statuses ---
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: mainContainer.rowHeight
-                    Label { text: qsTr("Aplikácia MacrosoftConnectQuickSupport:"); font.pointSize: 11; color: Theme.textPrimary; Layout.alignment: Qt.AlignVCenter }
-                    Item { Layout.fillWidth: true }
-                    StatusIndicator { size: 20; status: backend.app_installation_status; Layout.alignment: Qt.AlignVCenter }
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: mainContainer.rowHeight
-                    Label { text: qsTr("Služba MacrosoftConnectQuickSupport:"); font.pointSize: 11; color: Theme.textPrimary; Layout.alignment: Qt.AlignVCenter }
-                    Item { Layout.fillWidth: true }
-                    StatusIndicator { size: 20; status: backend.app_service_status; Layout.alignment: Qt.AlignVCenter }
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: mainContainer.rowHeight
-                    Label { text: qsTr("Stav Povolenia:"); font.pointSize: 11; color: Theme.textPrimary; Layout.alignment: Qt.AlignVCenter }
-                    Item { Layout.fillWidth: true }
-                    StatusIndicator { size: 20; status: backend.permission_status; Layout.alignment: Qt.AlignVCenter }
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: mainContainer.rowHeight
-                    Label { text: qsTr("Stav WebSocketu:"); font.pointSize: 11; color: Theme.textPrimary; Layout.alignment: Qt.AlignVCenter }
-                    Item { Layout.fillWidth: true }
-                    StatusIndicator { size: 20; status: backend.app_websocket_status; Layout.alignment: Qt.AlignVCenter }
-                    visible: backend.is_user_lectoure
-
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: mainContainer.rowHeight
-                    Label { text: qsTr("Aplikácia OBS:"); font.pointSize: 11; color: Theme.textPrimary; Layout.alignment: Qt.AlignVCenter }
-                    Item { Layout.fillWidth: true }
-                    StatusIndicator { size: 20; status: backend.obs_installation_status; Layout.alignment: Qt.AlignVCenter }
-                    visible: backend.is_user_lectoure
-
-                }
-                RowLayout {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: mainContainer.rowHeight
-                    Label { text: qsTr("Stav nahrávania:"); font.pointSize: 11; color: Theme.textPrimary; Layout.alignment: Qt.AlignVCenter }
-                    Item { Layout.fillWidth: true }
-                    StatusIndicator { size: 20; status: backend.recording_status; Layout.alignment: Qt.AlignVCenter }
-                    visible: backend.is_user_lectoure
-
+                    Text { text: backend.app_version; color: Theme.valueText; font.pixelSize: 15; font.bold: true }
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: mainContainer.rowHeight
-                    Label { text: qsTr("Otvoriť stránku v prehliadači:"); font.pointSize: 11; color: Theme.textPrimary; Layout.alignment: Qt.AlignVCenter }
+                    Label { text: qsTr("Režim:"); color: Theme.textPrimary; font.pointSize: 11 }
                     Item { Layout.fillWidth: true }
-                    CustomButton { text: qsTr("Otvoriť webstránku"); Layout.preferredWidth: 170; Layout.preferredHeight: 28; enabled: backend.is_open_browser_btn_enabled; onClicked: backend.open_webpage() }
+                    Text {
+                        text: backend.is_user_lectoure ? qsTr("Lektor") : qsTr("Klient")
+                        color: Theme.valueText
+                        font.pixelSize: 15
+                        font.bold: true
+                    }
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: mainContainer.rowHeight
-                    Label { text: qsTr("Pre-flight:"); font.pointSize: 11; color: Theme.textPrimary; Layout.alignment: Qt.AlignVCenter }
+                    Label { text: qsTr("Prístupový kód:"); color: Theme.textPrimary; font.pointSize: 11 }
                     Item { Layout.fillWidth: true }
-                    CustomButton { text: qsTr("Skontrolovať pripravenosť"); Layout.preferredWidth: 210; Layout.preferredHeight: 28; onClicked: backend.run_preflight() }
+                    Text { text: backend.access_code; color: Theme.valueText; font.pixelSize: 15; font.bold: true }
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: mainContainer.rowHeight
-                    Label { text: qsTr("Podpora:"); font.pointSize: 11; color: Theme.textPrimary; Layout.alignment: Qt.AlignVCenter }
+                    Label { text: qsTr("RustDesk ID:"); color: Theme.textPrimary; font.pointSize: 11 }
                     Item { Layout.fillWidth: true }
-                    CustomButton { text: qsTr("Vytvoriť diagnostický balík"); Layout.preferredWidth: 210; Layout.preferredHeight: 28; onClicked: backend.create_diagnostics_bundle() }
+                    Text { text: backend.rust_id; color: Theme.valueText; font.pixelSize: 15; font.bold: true }
+                    CustomButton {
+                        text: qsTr("Kopírovať ID")
+                        Layout.preferredWidth: 110
+                        Layout.preferredHeight: 28
+                        onClicked: backend.copy_rust_id()
+                    }
+                }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 1
+                    color: Theme.border
                 }
 
                 RowLayout {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: mainContainer.rowHeight
-                    Label { text: qsTr("Vzhľad:"); font.pointSize: 11; color: Theme.textPrimary; Layout.alignment: Qt.AlignVCenter }
+                    Label { text: qsTr("Aplikácia:"); color: Theme.textPrimary; font.pointSize: 11 }
                     Item { Layout.fillWidth: true }
-                    CustomButton { text: qsTr("Prepnúť tému"); Layout.preferredWidth: 210; Layout.preferredHeight: 28; onClicked: backend.toggle_theme() }
+                    StatusIndicator { size: 20; status: backend.app_installation_status }
                 }
 
-                // This spacer will take up all the extra vertical space
-                Item {
-                    Layout.fillHeight: true
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label { text: qsTr("Služba:"); color: Theme.textPrimary; font.pointSize: 11 }
+                    Item { Layout.fillWidth: true }
+                    StatusIndicator { size: 20; status: backend.app_service_status }
+                }
+
+                Item { Layout.fillHeight: true }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label { text: qsTr("Podpora:"); color: Theme.textPrimary; font.pointSize: 11 }
+                    Item { Layout.fillWidth: true }
+                    CustomButton {
+                        text: qsTr("Diagnostický balík")
+                        Layout.preferredWidth: 190
+                        Layout.preferredHeight: 28
+                        onClicked: backend.create_diagnostics_bundle()
+                    }
+                }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    Label { text: qsTr("Vzhľad:"); color: Theme.textPrimary; font.pointSize: 11 }
+                    Item { Layout.fillWidth: true }
+                    CustomButton {
+                        text: qsTr("Prepnúť tému")
+                        Layout.preferredWidth: 190
+                        Layout.preferredHeight: 28
+                        onClicked: backend.toggle_theme()
+                    }
                 }
             }
         }

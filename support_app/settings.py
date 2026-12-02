@@ -1,9 +1,4 @@
-"""Persistent application settings and installer access-code helpers.
-
-All filesystem persistence for the app lives here so callers never have to
-know the on-disk layout.  Writes are atomic to avoid leaving a half-written
-settings file behind when the process is interrupted.
-"""
+"""Persistent settings and installer access-code helpers."""
 
 import json
 import logging
@@ -21,13 +16,14 @@ CONFIG_FILE_PATH = os.path.join(APP_DATA_PATH, 'config.json')
 INSTALLER_PATH_FILE_NAME = "installer_path.txt"
 
 DEFAULT_ACCESS_CODE = "Nenájdené"
+VALID_USER_TYPES = ("lectoure", "client")
 
 
 @dataclass
 class AppSettings:
     """Persisted, user-scoped application settings."""
 
-    is_lectoure: Optional[bool] = None
+    user_type: Optional[str] = None
     dark_theme: Optional[bool] = None
 
 
@@ -50,7 +46,7 @@ def write_text_atomic(path: str, content: str) -> None:
 
 
 def load_settings() -> AppSettings:
-    """Read the settings file, falling back to defaults when missing/corrupt."""
+    """Read settings, falling back to defaults when the file is missing/corrupt."""
     try:
         with open(CONFIG_FILE_PATH, 'r', encoding='utf-8') as file:
             data = json.load(file)
@@ -61,10 +57,17 @@ def load_settings() -> AppSettings:
     if not isinstance(data, dict):
         return AppSettings()
 
-    is_lectoure = data.get('is_lectoure')
+    user_type = data.get('user_type')
+    if user_type not in VALID_USER_TYPES:
+        # Backward compatibility with the 1.x config format.
+        is_lectoure = data.get('is_lectoure')
+        user_type = None
+        if isinstance(is_lectoure, bool):
+            user_type = "lectoure" if is_lectoure else "client"
+
     dark_theme = data.get('dark_theme')
     return AppSettings(
-        is_lectoure=is_lectoure if isinstance(is_lectoure, bool) else None,
+        user_type=user_type if user_type in VALID_USER_TYPES else None,
         dark_theme=dark_theme if isinstance(dark_theme, bool) else None,
     )
 
@@ -80,8 +83,9 @@ def save_settings(settings: AppSettings) -> None:
     except (OSError, json.JSONDecodeError) as e:
         logger.debug("Could not merge existing settings from %s: %s", CONFIG_FILE_PATH, e)
 
-    if settings.is_lectoure is not None:
-        data['is_lectoure'] = settings.is_lectoure
+    if settings.user_type is not None:
+        data['user_type'] = settings.user_type
+        data.pop('is_lectoure', None)
     if settings.dark_theme is not None:
         data['dark_theme'] = settings.dark_theme
     write_text_atomic(CONFIG_FILE_PATH, json.dumps(data, indent=4))
@@ -89,23 +93,15 @@ def save_settings(settings: AppSettings) -> None:
 
 def extract_installer_code(input_str: str):
     """Extract the short access code from an installer file name."""
-    try:
-        pattern = re.compile(
-            r'MacrosoftSupportInstaller_([^_]+)_.*?\.exe',
-            re.IGNORECASE
-        )
-
-        if match := pattern.search(input_str):
-            code = match.group(1)
-            if len(code) > 0:
-                return code
-
-    except Exception as e:
-        logger.debug("Could not extract the installer access code: %s", e)
+    pattern = re.compile(r'MacrosoftSupportInstaller_([^_]+)_.*?\.exe', re.IGNORECASE)
+    match = pattern.search(input_str)
+    if match and match.group(1):
+        return match.group(1)
+    return None
 
 
 def installer_path_file() -> str:
-    """Path of the file that stores the installer name next to the exe."""
+    """Path of the file that stores the installer access code next to the exe."""
     base_path = os.path.dirname(os.path.abspath(sys.argv[0]))
     return os.path.join(base_path, INSTALLER_PATH_FILE_NAME)
 
@@ -119,7 +115,7 @@ def save_login_info(access_code: str) -> None:
 
 
 def get_access_code() -> str:
-    """Get the access code from the installer file, falling back to legacy names."""
+    """Read the access code from the installer file (legacy names supported)."""
     script_name = os.path.basename(sys.argv[0])
     access = DEFAULT_ACCESS_CODE
     if "installrustdesk_" in script_name:
@@ -131,8 +127,7 @@ def get_access_code() -> str:
     elif script_name.endswith(".exe"):
         try:
             with open(installer_path_file(), 'r', encoding='utf-8') as file:
-                content = file.read().strip()
-                code = extract_installer_code(content)
+                code = extract_installer_code(file.read().strip())
                 if code:
                     return code
         except Exception as e:
