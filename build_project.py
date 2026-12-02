@@ -159,7 +159,7 @@ def prepare_installer_directory():
 def main():
     """Main function to run the entire build process."""
     print("==========================================")
-    print(f"=== Macrosoft Support Build {__version__} ===")
+    print(f"=== Macrosoft Connect Service Manager Build {__version__} ===")
     print("==========================================")
 
     # 1. Compile the application for the chosen build type

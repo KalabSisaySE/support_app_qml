@@ -2,8 +2,8 @@ import QtQuick
 import QtQuick.Window
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtCore
 import "controls"
-import Qt.labs.settings 1.0
 
 Window {
     id: root

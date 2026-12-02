@@ -1,19 +1,19 @@
 ; Basic Inno Setup Script (myinstaller.iss)
 [Setup]
-AppName=Macrosoft Support
+AppName=Macrosoft Connect Service Manager
 AppVersion=1.0
 AppPublisher=Macrosoft s.r.o
 AppPublisherURL=https://online.macrosoft.sk/
 AppSupportURL=https://online.macrosoft.sk/
 AppUpdatesURL=https://online.macrosoft.sk/
-DefaultDirName={autopf}\Macrosoft Support
+DefaultDirName={autopf}\Macrosoft Connect Service Manager
 DisableProgramGroupPage=yes
 OutputDir=.\installer_file
-OutputBaseFilename=MacrosoftSupportInstaller
+OutputBaseFilename=MacrosoftConnectManagerInstaller
 SetupIconFile=icon.ico
 Compression=lzma2
 SolidCompression=yes
-PrivilegesRequired=lowest
+PrivilegesRequired=admin
 
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"
@@ -26,8 +26,8 @@ Source: "MacrosoftSupport\*"; DestDir: "{app}"; Flags: ignoreversion recursesubd
 
 
 [Icons]
-Name: "{autoprograms}\Macrosoft Support"; Filename: "{app}\MacrosoftSupport.exe"
-Name: "{autodesktop}\Macrosoft Support"; Filename: "{app}\MacrosoftSupport.exe"; Tasks: desktopicon
+Name: "{autoprograms}\Macrosoft Connect Service Manager"; Filename: "{app}\MacrosoftSupport.exe"
+Name: "{autodesktop}\Macrosoft Connect Service Manager"; Filename: "{app}\MacrosoftSupport.exe"; Tasks: desktopicon
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"

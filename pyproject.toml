@@ -3,16 +3,15 @@ requires = ["setuptools>=75"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "macrosoft-support"
+name = "macrosoft-connect-manager"
 dynamic = ["version"]
-description = "Macrosoft Support desktop application (PySide6/QML)"
+description = "Clean Windows service manager for Macrosoft Connect"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "PySide6==6.8.2.1",
     "psutil==7.0.0",
     "pywin32==310; sys_platform == 'win32'",
-    "requests==2.32.3",
 ]
 
 [project.optional-dependencies]
@@ -22,7 +21,6 @@ build = [
 ]
 dev = [
     "pytest>=8.3",
-    "pytest-qt>=4.4",
     "ruff>=0.9",
     "pyright>=1.1",
     "pre-commit>=3.7",
@@ -49,17 +47,14 @@ addopts = "-q"
 [tool.pyright]
 include = [
     "support_app/app_config.py",
-    "support_app/settings.py",
-    "support_app/api.py",
     "support_app/diagnostics.py",
-    "support_app/logging_setup.py",
     "support_app/installer_verification.py",
-    "support_app/preflight.py",
-    "support_app/progress.py",
+    "support_app/logging_setup.py",
+    "support_app/macrosoft_connect.py",
     "support_app/qt_bindings.py",
+    "support_app/settings.py",
     "support_app/status.py",
     "support_app/tasks.py",
-    "support_app/upload_queue.py",
     "support_app/version.py",
 ]
 pythonVersion = "3.13"

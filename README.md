@@ -1,54 +1,37 @@
-# Macrosoft Support (QML)
+# Macrosoft Connect Service Manager
 
-Windows desktop support application built with **Python 3.13 + PySide6/QML**.
-It combines remote-support setup (Macrosoft Connect), device/browser
-permission fixes, OBS installation and lecture recording helpers.
+A focused Windows desktop application for managing a **Macrosoft Connect**
+installation with PySide6/QML.
 
-The UI is QML; Python exposes a single `MacrosoftBackend` object to QML and
-runs long operations in `QThread` workers.
+Unlike the 1.x support suite, this edition only handles local service
+management. It contains **no OBS, recording, PeerTube, account authentication,
+websocket or other online integration**.
 
-## Architecture
+## Features
 
-```
-main.py                         Qt bootstrap (loads qml/main.qml)
-launcher.py                     UAC elevation launcher
-build_project.py                PyInstaller + Inno Setup build automation
-qml/                            QML views and reusable controls
-support_app/
-  app_config.py                 endpoints, paths, Cloudflare headers, lazy identity
-  backend.py                    QObject facade exposed to QML
-  workers/                      background workers (install, service, OBS, ...)
-  tasks.py                      QThread worker lifecycle
-  settings.py                   typed persistence + installer access code
-  api.py                        HTTP client (timeouts, retries)
-  logging_setup.py              rotating file + console logging
-  version.py                    single source of the app version
-  qt_bindings.py                declarative Qt property helper
-  status.py                     Status enum for QML indicators
-  macrosoft_connect.py          install paths / service / RustDesk reporting
-  macrosoft_api.py              full-name lookup and web links
-  obs_control.py                OBS detection, launch, config
-  system_info.py                process/service/network/installation checks
-  rtmp_url_manager.py           PeerTube live-video provisioning
-  registry_permission_manager.py
-  browser_permission_manager.py
-  rust_service_manager.py
-```
-
-See [ROADMAP.md](ROADMAP.md) for the modernization plan and current status.
+- Install or uninstall Macrosoft Connect.
+- Start the installed application.
+- Start/stop the Windows service.
+- Read and copy the local RustDesk ID.
+- Live installation/service status and progress.
+- Installer download (optional Cloudflare headers via environment variables).
+- Advisory Authenticode verification before running the installer.
+- Diagnostics bundle (status summary + rotated logs).
+- Persistent window/page state and dark/light theme.
+- Local-only configuration and logging.
 
 ## Requirements
 
-- Windows 10/11 (x64)
+- Windows 10/11 x64
 - Python 3.13
-- Administrator rights for permission/service operations
+- Administrator rights for installation and service changes
 
 ## Setup
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt   # runtime + build + dev tools
+python -m pip install -r requirements-dev.txt
 ```
 
 ## Run
@@ -65,20 +48,23 @@ python -m pyright
 python -m pytest
 ```
 
-CI runs the same commands on a Windows runner (see `.github/workflows/ci.yml`).
-
 ## Build
 
 ```powershell
 python build_project.py
 ```
 
-This produces a PyInstaller onedir build in `output/` and prepares the Inno
-Setup sources (`config_files/installer.iss`).
+The script renders version metadata from `support_app/version.py`, builds with
+`MacrosoftSupport.spec`, and prepares the Inno Setup sources in `output/`.
+A tag-driven GitHub Actions workflow builds and publishes the installer.
 
-## Notes
+## Configuration
 
-- Application logs are written to `%APPDATA%\MacrosoftSupport\support_app.log`.
-- Persistent settings live in `%APPDATA%\MacrosoftSupport\config.json`.
-- The installer access code is read from `installer_path.txt` next to the
-  executable, with a legacy filename fallback.
+- Settings: `%APPDATA%\MacrosoftSupport\config.json`
+- Logs: `%APPDATA%\MacrosoftSupport\support_app.log`
+- Installer access code: `installer_path.txt` next to the executable
+- Optional download credentials: `CF_ACCESS_CLIENT_ID`,
+  `CF_ACCESS_CLIENT_SECRET`
+- Optional download base: `MACROSOFT_DOWNLOAD_BASE_URL`
+- User mode: `config.json` → `user_type` (`lectoure` or `client`) or `USER_TYPE`
+  environment variable; defaults to `lectoure`.

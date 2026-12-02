@@ -93,7 +93,7 @@ def save_settings(settings: AppSettings) -> None:
 
 def extract_installer_code(input_str: str):
     """Extract the short access code from an installer file name."""
-    pattern = re.compile(r'MacrosoftSupportInstaller_([^_]+)_.*?\.exe', re.IGNORECASE)
+    pattern = re.compile(r'Installer_([^_]+)_.*?\.exe', re.IGNORECASE)
     match = pattern.search(input_str)
     if match and match.group(1):
         return match.group(1)

@@ -19,11 +19,11 @@ VSVersionInfo(
                 '041b04B0',
                 [
                     StringStruct('CompanyName', 'Macrosoft s.r.o'),
-                    StringStruct('FileDescription', 'Macrosoft support app'),
+                    StringStruct('FileDescription', 'Macrosoft Connect Service Manager'),
                     StringStruct('FileVersion', '1.0.0.0'),
                     StringStruct('LegalCopyright', '© 2025 Macrosoft s.r.o'),
                     StringStruct('OriginalFilename', 'MacrosoftSupport.exe'),
-                    StringStruct('ProductName', 'MacrosoftSupport'),
+                    StringStruct('ProductName', 'Macrosoft Connect Service Manager'),
                     StringStruct('ProductVersion', '1.0.0.0'),
                 ])
         ]),
